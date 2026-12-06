@@ -1,0 +1,143 @@
+<!doctype html><html lang=de><head><meta charset=utf-8>
+<script>
+/* Simulator-Bruecke: Auf der Webseite laeuft diese Seite im Smartphone-Rahmen.
+   Statt ins WLAN des Spiels gehen die Anfragen an den Simulator der Hauptseite. */
+(function(){var n=0,w={};
+window.addEventListener('message',function(e){var d=e.data;if(!d||d.k!=='wsres'||!w[d.id])return;var r=w[d.id];delete w[d.id];
+if(d.status>=500){r.no(new TypeError('Keine Verbindung'));return}
+r.ok(new Response(d.body,{status:d.status,headers:{'Content-Type':d.type}}))});
+window.fetch=function(u,o){return new Promise(function(ok,no){var id=++n;w[id]={ok:ok,no:no};
+parent.postMessage({k:'wsreq',id:id,url:String(u),method:(o&&o.method)||'GET',body:o&&o.body!=null?String(o.body):null},'*');
+setTimeout(function(){if(w[id]){delete w[id];no(new TypeError('Zeitueberschreitung'))}},4000)})};
+window.alert=function(m){parent.postMessage({k:'wstoast',msg:String(m)},'*')};
+window.confirm=function(){return true};
+})();
+</script>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>Wurfspiel</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%227%22 r=%224.5%22 fill=%22%23ff8a00%22/%3E%3Ccircle cx=%2216%22 cy=%2216.5%22 r=%225.5%22 fill=%22%23b11cf0%22/%3E%3Ccircle cx=%2216%22 cy=%2226.5%22 r=%224.5%22 fill=%22%231f7bff%22/%3E%3C/svg%3E">
+<style>
+body{font-family:sans-serif;background:#111;color:#eee;margin:0;padding-bottom:40px}
+nav{display:flex;overflow-x:auto;background:#000;position:sticky;top:0;z-index:2}
+nav button{flex:1;min-width:78px;padding:13px 6px;background:none;border:0;border-bottom:3px solid transparent;color:#888;font-size:15px}
+nav button.on{color:#fff;border-color:#0af}
+section{display:none;padding:14px}section.on{display:block}
+h1{font-size:20px;margin:6px 0 10px}
+.r{background:#222;border-radius:10px;padding:12px;margin:10px 0}
+.r b{display:flex;justify-content:space-between;margin-bottom:8px}
+.k{color:#888;font-size:13px}
+input[type=range]{width:100%}input[type=checkbox]{width:28px;height:28px}
+input[type=text],select{width:100%;box-sizing:border-box;font-size:18px;padding:10px;border-radius:8px;border:0;background:#333;color:#fff;margin:4px 0}
+input[type=color]{width:64px;height:44px;border:0;background:none;padding:0}
+button.b{font-size:18px;padding:14px;border:0;border-radius:10px;background:#07a;color:#fff;margin:4px 0}
+button.big{font-size:26px;padding:22px 0;width:100%;border:0;border-radius:14px;background:#06a;color:#fff}
+button.big:active{background:#09d}
+button.red{background:#a22}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{font-size:96px;font-weight:bold;text-align:center;color:#fc0;line-height:1.1}
+.mn{text-align:center;font-size:22px;color:#0af}
+.ex{text-align:center;font-size:18px;color:#ccc;margin-top:6px}
+canvas{background:#fff;width:120px;height:120px;image-rendering:pixelated;border-radius:6px}
+.row{display:flex;gap:12px;align-items:center}
+</style></head><body>
+<nav id=nv></nav>
+
+<section id=t0><div class=mn id=mn>-</div><div class=sc id=sc>0</div><div class=ex id=ex></div>
+<div class=ex id=lk style="color:#f55"></div></section>
+
+<section id=t1><div class=ex id=ex2 style="margin-bottom:12px"></div>
+<div class=g><button class=big onclick="btn('up')">&#9650; UP</button><button class=big onclick="btn('down')">&#9660; DOWN</button>
+<button class=big onclick="btn('ok')" style="background:#0a5">OK</button><button class=big onclick="btn('reset')" style="background:#a22">RESET</button></div>
+<button class=big onclick="btn('info')" style="margin-top:10px;background:#555;font-size:20px;padding:16px 0">Info / QR-Codes am Display</button>
+<p class=k>Die Tasten wirken wie die Taster am Spiel. Info / QR geht nur im Hauptmenue.</p></section>
+
+<section id=t2><h1>Spielernamen (Classic)</h1><div id=nm></div>
+<button class=b onclick=saveNames()>Namen speichern</button>
+<p class=k>Max. 8 Zeichen. Umlaute werden umschrieben (ae, oe, ue). Leer = P1, P2, ...</p></section>
+
+<section id=t3><h1>LED-Farben</h1><div id=cl></div>
+<div class=r><b>Aussen-LEDs</b><select id=os><option value=0>Regenbogen</option><option value=1>Einfarbig</option><option value=2>Atmend</option></select>
+<div class=row><span>Farbe</span><input type=color id=oc></div></div>
+<button class=b onclick=saveColors()>Farben speichern</button> <button class="b red" onclick=defColors()>Standard</button>
+<p class=k>Die Lochfarben gelten auch fuer die Anzeige im Display (Layouts ARENA und BENTO).</p></section>
+
+<section id=t4><h1>Bilder / QR-Codes</h1>
+<p class=k>Bild waehlen (z. B. QR-Code als Screenshot). Es wird schwarz/weiss gewandelt und am Display unter Info / QR angezeigt.</p>
+<div id=im></div></section>
+
+<section id=t5><h1>Einstellungen</h1><div id=c></div>
+<button class="b red" onclick="if(confirm('Alle Zeitdruck-Rekorde loeschen?'))fetch('/api/rr').then(()=>alert('Rekorde geloescht'))">Rekorde loeschen</button>
+<p class=k>Aenderungen werden automatisch gespeichert.</p></section>
+
+<script>
+const $=id=>document.getElementById(id);let cur=0;
+const T=['Live','Steuerung','Spieler','LEDs','Bilder','Einstellungen'];
+T.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>tab(i);$('nv').appendChild(b)});
+function tab(n){cur=n;document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==n));
+document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i==n));
+if(n==2)loadNames();if(n==3)loadColors();if(n==4)loadImgs()}
+const j=u=>fetch(u).then(r=>r.json());
+const mm=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function info(d){let e=[];
+if(d.mode==4)e.push('Spieler: '+d.pn+' ('+(d.pl+1)+'/'+d.np+') - Ziel '+d.goal);
+if(d.mode==5)e.push('Ziel-Loch '+d.tg+' - Treffer '+d.hits);
+if(d.mode==6)e.push('Restzeit '+mm(d.sec));
+if(d.mode==7)e.push(d.wn?'Gewinner: '+d.wn:'Runde beendet');
+if(d.rec&&(d.mode==6||d.mode==7))e.push('Rekord '+d.rec+(d.nr?' - NEUER REKORD!':''));
+return e.join(' | ')}
+async function poll(){try{const d=await j('/api/state');
+$('mn').textContent=d.mn;$('sc').textContent=d.sc;$('ex').textContent=info(d);$('ex2').textContent=d.mn+' - '+d.sc+' Punkte';
+$('lk').textContent=d.link?'':'Display nicht verbunden'}catch(e){$('lk').textContent='Keine Verbindung zum Spiel'}
+setTimeout(poll,cur<2?600:2500)}
+const btn=b=>fetch('/api/btn?b='+b);
+/* Spielernamen */
+async function loadNames(){const a=await j('/api/names');$('nm').innerHTML='';
+a.forEach((n,i)=>{const e=document.createElement('div');e.className='r';
+e.innerHTML='<span class=k>Spieler '+(i+1)+'</span><input type=text maxlength=8 placeholder="P'+(i+1)+'" value="'+n+'">';$('nm').appendChild(e)})}
+async function saveNames(){const q=[...document.querySelectorAll('#nm input')].map((e,i)=>'n'+i+'='+encodeURIComponent(e.value)).join('&');
+await fetch('/api/setnames?'+q);loadNames()}
+/* Farben */
+async function loadColors(){const d=await j('/api/colors');$('cl').innerHTML='';
+d.h.forEach((c,i)=>{const e=document.createElement('div');e.className='r row';
+e.innerHTML='<input type=color value="'+c+'"><span>Loch '+(i+1)*10+' Punkte</span>';$('cl').appendChild(e)});
+$('os').value=d.os;$('oc').value=d.oc}
+async function saveColors(){const q=[...document.querySelectorAll('#cl input')].map((e,i)=>'h'+i+'='+e.value.slice(1)).join('&');
+await fetch('/api/setcolors?'+q+'&os='+$('os').value+'&oc='+$('oc').value.slice(1))}
+async function defColors(){await fetch('/api/setcolors?h0=0078ff&h1=c800ff&h2=ff8c00&os=0&oc=0096ff');loadColors()}
+/* Bilder */
+const W=176,RB=22,pend={};
+function bitsToCanvas(bits,cv){const x=cv.getContext('2d'),im=x.createImageData(W,W);
+for(let y=0;y<W;y++)for(let i=0;i<W;i++){const on=(bits[y*RB+(i>>3)]>>(7-(i&7)))&1,o=(y*W+i)*4;
+im.data[o]=im.data[o+1]=im.data[o+2]=on?0:255;im.data[o+3]=255}x.putImageData(im,0,0)}
+function imgToBits(img){const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,W,W);const s=Math.min(W/img.width,W/img.height),w=img.width*s,h=img.height*s;
+x.drawImage(img,(W-w)/2,(W-h)/2,w,h);const d=x.getImageData(0,0,W,W).data,o=new Uint8Array(RB*W);
+for(let y=0;y<W;y++)for(let i=0;i<W;i++){const k=(y*W+i)*4;if(0.299*d[k]+0.587*d[k+1]+0.114*d[k+2]<128)o[y*RB+(i>>3)]|=0x80>>(i&7)}return o}
+async function loadImgs(){const a=await j('/api/imgs');$('im').innerHTML='';
+for(let s=0;s<a.length;s++){const e=document.createElement('div');e.className='r';
+e.innerHTML='<b>Platz '+(s+1)+'<span class=k>'+(a[s].ok?a[s].n:'leer')+'</span></b>'
++'<div class=row><canvas id=cv'+s+' width=176 height=176></canvas><div style="flex:1"><input type=text id=nn'+s+' maxlength=16 placeholder="Name" value="'+(a[s].ok?a[s].n:'')+'">'
++'<input type=file accept="image/*" id=fl'+s+'></div></div>'
++'<button class=b onclick="sendImg('+s+')">Auf Display speichern</button> <button class="b red" onclick="delImg('+s+')">Loeschen</button>';
+$('im').appendChild(e);const cv=$('cv'+s);
+if(a[s].ok){const r=await fetch('/img?slot='+s);bitsToCanvas(new Uint8Array(await r.arrayBuffer()),cv)}
+$('fl'+s).onchange=ev=>{const f=ev.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+im.onload=()=>{pend[s]=imgToBits(im);bitsToCanvas(pend[s],cv);URL.revokeObjectURL(u)};im.src=u}}}
+async function sendImg(s){if(!pend[s]){alert('Erst ein Bild waehlen');return}
+let b='';const a=pend[s];for(let i=0;i<a.length;i+=1024)b+=String.fromCharCode.apply(null,a.subarray(i,i+1024));
+const r=await fetch('/api/imgput?slot='+s+'&name='+encodeURIComponent($('nn'+s).value),{method:'POST',headers:{'Content-Type':'text/plain'},body:btoa(b)});
+alert(r.ok?'Gespeichert. Das Display bekommt das Bild gleich.':'Fehler beim Speichern');delete pend[s];loadImgs()}
+async function delImg(s){if(!confirm('Bild loeschen?'))return;await fetch('/api/imgdel?slot='+s);delete pend[s];loadImgs()}
+/* Einstellungen */
+const F=[['ob','Helligkeit Aussen (%)',0,100,5],['hb','Helligkeit Loecher (%)',0,100,5],
+['oo','Aussen-LEDs',0,1,1],['ho','Loch-LEDs',0,1,1],['fx','Effekte / Animation',0,1,1],
+['hf','Treffer-Leuchtdauer (ms)',100,3000,100],['cd','Sperrzeit pro Loch (ms)',0,2000,100],
+['ta','Zeitdruck-Dauer (s)',10,240,10],['sb','Standby nach (s, 0=aus)',0,300,10],
+['ly','Display-Layout (0-4)',0,4,1]];
+fetch('/api/get').then(r=>r.json()).then(d=>{F.forEach(([k,n,lo,hi,st])=>{
+const e=document.createElement('div');e.className='r';const t=hi==1;
+e.innerHTML='<b>'+n+'<span id=v'+k+'>'+d[k]+'</span></b><input type='+(t?'checkbox':'range')+
+' min='+lo+' max='+hi+' step='+st+' value='+d[k]+((t&&d[k])?' checked':'')+'>';
+$('c').appendChild(e);const i=e.querySelector('input');
+i.oninput=()=>{$('v'+k).textContent=t?(i.checked?1:0):i.value};
+i.onchange=()=>fetch('/api/set?'+k+'='+(t?(i.checked?1:0):i.value))})});
+tab(0);poll();
+</script></body></html>

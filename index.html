@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wurfspiel – Bedienung</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%227%22 r=%224.5%22 fill=%22%23ff8a00%22/%3E%3Ccircle cx=%2216%22 cy=%2216.5%22 r=%225.5%22 fill=%22%23b11cf0%22/%3E%3Ccircle cx=%2216%22 cy=%2226.5%22 r=%224.5%22 fill=%22%231f7bff%22/%3E%3C/svg%3E">
+<meta name="description" content="Erklärvideo, Bedienung, Spielmodi und Simulator zum Wurfspiel mit automatischer Punktezählung (Vertiefungsarbeit Timo Kohler).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundliche, klare Bedienungsanleitung für alle, die spielen wollen.
+   IDEA: die Seite ist das Spielbrett – helles Fichtenholz, schwarze Zahlen, drei LED-Farben (10 blau, 20 violett, 30 orange).
+   PICTURE: oben das echte Video, unten das leuchtende Brett im Simulator.
+   COLOUR and TYPE: Fichte als Grund, Anthrazit für Elektronik-Bänder, LED-Farben als Akzente; Rubik.
+   LAYOUT: Inhalt bis 1180px, Holz- und Anthrazit-Bänder im Wechsel, unter 600px alles untereinander. */
+:root{color-scheme:light dark;--bg:light-dark(#f2e6d0,#16120e);--paper:light-dark(#fbf6ec,#211b15);--ink:light-dark(#1d1915,#f2e9dc);--mute:light-dark(#685a4a,#b8a993);--line:light-dark(#dfcdae,#3b3127);--night:#121419;--nink:#eef1f6;--nmute:#a5adbb;--c10:#1f7bff;--c20:#b11cf0;--c30:#ff8a00;--ok:#1f9d55;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .45em;font-weight:800}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}a{color:inherit}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:19px;color:var(--mute)}.small{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid currentColor;background:none;color:inherit;font:500 16px Rubik,sans-serif;cursor:pointer;text-decoration:none}
+.btn.fill{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--c10);outline-offset:3px}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding:8px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;flex:none}
+.brand i{display:flex;flex-direction:column;align-items:center;gap:2px}
+.brand i b{display:block;border-radius:50%;background:var(--c30)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav a{flex:none;padding:8px 11px;border-radius:999px;text-decoration:none;font-size:15px;color:var(--mute)}
+.nav a:hover,.nav a.on{background:var(--paper);color:var(--ink)}
+@media(max-width:900px){.top{position:static}}
+@media(max-width:600px){.top .wrap{flex-wrap:wrap;gap:4px}.nav{margin-left:0;width:100%}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#start"><i aria-hidden="true"><b style="width:8px;height:8px;background:var(--c30)"></b><b style="width:10px;height:10px;background:var(--c20)"></b><b style="width:12px;height:12px;background:var(--c10)"></b></i>Wurfspiel</a>
+    <nav class="nav" aria-label="Inhalt">
+      <a href="#video">Video</a><a href="#ueberblick">Überblick</a><a href="#aufstellen">Aufstellen</a><a href="#bedienung">Bedienung</a><a href="#spielmodi">Spielmodi</a><a href="#layouts">Display</a><a href="#einstellungen">Einstellungen</a><a href="#smartphone">Smartphone</a><a href="#simulator">Simulator</a><a href="#fragen">Fragen</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--night);color:var(--nink)}
+.hero .lead{color:var(--nmute)}
+.hero-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:24px}
+.hero-head p{margin:0}
+.vid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.player{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 30px 60px -30px #000}
+.player video{display:block;width:100%;height:100%;background:#000}
+.tag{position:absolute;left:12px;top:12px;background:var(--c30);color:#1d1205;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
+.chapters{background:#1b1e25;border-radius:var(--r);padding:12px}
+.chapters h3{font-size:16px;color:var(--nmute);font-weight:500;margin:4px 8px 8px}
+.chapters ol{list-style:none;margin:0;padding:0}
+.chapters li{display:flex;align-items:center;gap:4px}
+.chapters button{flex:1;display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--nink);font:16px Rubik,sans-serif;text-align:left;cursor:pointer}
+.chapters button:hover,.chapters li.on button{background:#2a2f3a}
+.chapters time{font-variant-numeric:tabular-nums;color:var(--c30);font-weight:500;flex:none;width:3.2em}
+.chapters li a{flex:none;font-size:13px;color:var(--nmute);padding:8px}
+.vnote{margin:14px 0 0;font-size:14px;color:var(--nmute)}
+@media(max-width:900px){.vid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band hero" id="start">
+  <div class="wrap">
+    <div class="hero-head">
+      <div>
+        <h1>Wurfspiel mit automatischer Punktezählung</h1>
+        <p class="lead">Aufstellen, einschalten, losspielen: So funktioniert das Spiel.</p>
+      </div>
+      <a class="btn" href="#simulator">Simulator ausprobieren</a>
+    </div>
+    <div class="vid" id="video">
+      <div class="player">
+        <video id="film" controls playsinline preload="metadata" poster="img/video-poster.jpg">
+          <source src="video/erklaervideo.mp4" type="video/mp4">
+          Dein Browser kann das Video nicht abspielen.
+        </video>
+        <span class="tag" id="testtag" hidden>Testvideo</span>
+      </div>
+      <div class="chapters">
+        <h3>Inhalt des Videos</h3>
+        <ol id="kapitel"></ol>
+      </div>
+    </div>
+    <p class="vnote" id="vnote"></p>
+  </div>
+</section>
+
+<style>
+.overview{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.photo{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:0 24px 50px -28px #3a2a14}
+.photo img{display:block;width:100%;height:auto}
+.hs{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:#121419;color:#fff;font:700 16px Rubik,sans-serif;display:grid;place-items:center;box-shadow:0 2px 10px #0008;cursor:pointer}
+.hs.on,.hs:hover{background:#fff;color:#121419}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.parts li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:10px 12px;border-radius:12px}
+.parts li.on{background:var(--paper)}
+.parts .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px}
+.parts b{display:block}.parts span{color:var(--mute);font-size:16px}
+@media(max-width:760px){.overview{grid-template-columns:minmax(0,1fr)}.photo{max-width:440px;margin:0 auto}}
+</style>
+<section class="band" id="ueberblick">
+  <div class="wrap">
+    <h2>Das Spiel auf einen Blick</h2>
+    <p class="lead">Drei Löcher, drei Punktwerte: Je kleiner das Loch, desto mehr Punkte. Lichtschranken hinter den Löchern erkennen jeden Treffer, das Spiel zählt selbst mit.</p>
+    <div class="overview">
+      <div class="photo">
+        <img src="img/spiel-foto.jpg" width="900" height="1200" alt="Das fertige Wurfspiel mit leuchtenden LED-Ringen, Display oben und den Zahlen 30, 20 und 10">
+        <button class="hs" style="--x:50.7%;--y:17.9%" data-p="1" aria-label="Display">1</button>
+        <button class="hs" style="--x:47%;--y:38.6%" data-p="2" aria-label="Löcher">2</button>
+        <button class="hs" style="--x:37.5%;--y:60%" data-p="3" aria-label="LED-Streifen">3</button>
+        <button class="hs" style="--x:62.8%;--y:69.4%" data-p="4" aria-label="Ballausgabe">4</button>
+        <button class="hs" style="--x:23%;--y:56%" data-p="5" aria-label="Standfüsse">5</button>
+      </div>
+      <ol class="parts" id="parts">
+        <li data-p="1"><i class="n">1</i><div><b>Display</b><span>Zeigt Menü, Punktestand, Spieler und Restzeit. Gut lesbar aus einigen Metern.</span></div></li>
+        <li data-p="2"><i class="n">2</i><div><b>Drei Löcher mit LED-Ringen</b><span><i class="dot" style="background:var(--c30)"></i> 30 Punkte oben (klein), <i class="dot" style="background:var(--c20)"></i> 20 in der Mitte, <i class="dot" style="background:var(--c10)"></i> 10 unten (gross). Ein Treffer lässt den Ring aufleuchten.</span></div></li>
+        <li data-p="3"><i class="n">3</i><div><b>LED-Streifen am Rand</b><span>Leuchtet rund um das Spiel und zeigt im Modus Zeitdruck die Zeit als Lauflicht.</span></div></li>
+        <li data-p="4"><i class="n">4</i><div><b>Ballausgabe</b><span>Alle Bälle rollen innen nach unten und kommen hier wieder heraus.</span></div></li>
+        <li data-p="5"><i class="n">5</i><div><b>Standfüsse mit Kette</b><span>Halten das Spiel schräg. Die Kette verhindert, dass die Füsse wegklappen.</span></div></li>
+        <li><i class="n" style="background:var(--c10)">+</i><div><b>Bedienbox und Fernbedienung</b><span>Die Bedienbox mit vier Tasten ist seitlich am Spiel montiert. Mit der Fernbedienung steuerst du alles vom Abwurfpunkt aus.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+.paper{background:var(--paper)}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 22px 56px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:40px;bottom:4px;width:2px;background:var(--line)}
+.steps b{display:block;font-size:18px}.steps p{margin:.2em 0 0;color:var(--mute)}
+.fig-side{background:var(--bg);border-radius:var(--r);padding:12px}
+.fig-side svg{display:block;width:100%;height:auto}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.shot{margin:0}.shot img{display:block;width:100%;height:auto;border-radius:10px;background:#000;border:6px solid #0b0c0f}
+.shot figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.off{margin-top:28px;padding:18px 20px;border-radius:var(--r);border:2px solid var(--line)}
+.off h3{margin-bottom:.3em}.off p{margin:0}
+@media(max-width:860px){.setup{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band paper" id="aufstellen">
+  <div class="wrap">
+    <h2>Aufstellen und einschalten</h2>
+    <p class="lead">In zwei Minuten ist das Spiel bereit.</p>
+    <div class="setup">
+      <ol class="steps">
+        <li><b>Standfüsse ausklappen</b><p>Die beiden Füsse auf der Rückseite ausklappen, bis die Kette gespannt ist. Die Kette verhindert, dass die Füsse beim Spielen wegklappen.</p></li>
+        <li><b>Guten Platz wählen</b><p>Das Spiel auf einen ebenen Boden stellen. Die Sonne darf nicht direkt in die Löcher scheinen, sonst können die Lichtschranken Treffer verpassen.<span id="abwurf"></span></p></li>
+        <li id="einschalten"><b>Strom anschliessen</b><p>Den Stecker des 5-V-Netzteils am Spiel einstecken und das Netzteil in die Steckdose stecken.</p></li>
+        <li><b>Hauptschalter einschalten</b><p>Das Display zeigt kurz den Startbildschirm. Nach wenigen Sekunden erscheint das Hauptmenü, die LEDs leuchten.</p></li>
+        <li><b>Losspielen</b><p>Mit UP und DOWN einen Spielmodus wählen, mit OK starten.</p></li>
+      </ol>
+      <div>
+        <div class="fig-side">
+          <svg viewBox="0 0 440 330" role="img" aria-labelledby="sidet">
+            <title id="sidet">Seitenansicht: Spiel schräg aufgestellt, Standfuss hinten, Kette dazwischen</title>
+            <defs><linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#ead2a6"/><stop offset="1" stop-color="#d9bb86"/></linearGradient></defs>
+            <line x1="10" y1="300" x2="430" y2="300" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/>
+            <polygon points="176,300 214,300 262,34 224,34" fill="url(#wood)" stroke="#a9874f" stroke-width="2"/>
+            <polygon points="256,40 268,42 352,300 336,300" fill="#e3c897" stroke="#a9874f" stroke-width="2"/>
+            <circle cx="259" cy="40" r="5" fill="#777"/>
+            <path d="M232 196 Q 268 206 300 194" fill="none" stroke="#8a9097" stroke-width="3" stroke-dasharray="5 4"/>
+            <circle cx="118" cy="150" r="11" fill="#1d1d1f"/>
+            <path d="M40 182 Q 90 120 150 150" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2" stroke-dasharray="6 6"/>
+            <path d="M150 150 l-12 -2 l7 -9z" fill="currentColor" fill-opacity=".45"/>
+            <g font-family="Rubik,Arial,sans-serif" font-size="15" fill="currentColor">
+              <text x="128" y="62" text-anchor="end">Spiel</text><line x1="134" y1="58" x2="224" y2="80" stroke="currentColor" stroke-opacity=".4"/>
+              <text x="372" y="160">Standfuss</text><line x1="370" y1="156" x2="318" y2="170" stroke="currentColor" stroke-opacity=".4"/>
+              <text x="268" y="232" text-anchor="middle" font-size="13">Kette</text><text x="268" y="248" text-anchor="middle" font-size="13">gespannt</text>
+              <text x="24" y="210">Wurf</text>
+            </g>
+          </svg>
+        </div>
+        <div class="shots">
+          <figure class="shot"><img src="img/display/start.png" width="800" height="480" alt="Display: Startbildschirm"><figcaption>Nach dem Einschalten: Start</figcaption></figure>
+          <figure class="shot"><img src="img/display/menu.png" width="800" height="480" alt="Display: Hauptmenü mit Freies Spiel ausgewählt"><figcaption>Danach: Hauptmenü</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="off" id="ausschalten">
+      <h3>Ausschalten und versorgen</h3>
+      <p>Hauptschalter ausschalten und das Netzteil ausstecken. Zum Versorgen die Standfüsse wieder einklappen. Einstellungen, Spielernamen und Rekorde bleiben gespeichert.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 28px}
+.way{background:var(--paper);border-radius:var(--r);padding:18px;display:flex;flex-direction:column}
+.way .pic{height:250px;display:flex;justify-content:center;align-items:center;margin-bottom:14px}.way .pic canvas{display:block;height:100%;width:auto}
+.way p{color:var(--mute);margin:0;font-size:16px}
+.phone-mini{margin:0 auto;width:150px;border-radius:24px;background:#0f1013;padding:12px 10px;display:grid;grid-template-columns:1fr 1fr;gap:7px;box-shadow:0 14px 30px -16px #000}
+.phone-mini span{border-radius:9px;background:#06a;color:#fff;font:700 13px Rubik,sans-serif;text-align:center;padding:14px 0}
+.phone-mini span.g{background:#0a5}.phone-mini span.r{background:#a22}
+.phone-mini em{grid-column:1/3;color:#0af;font:500 12px Rubik,sans-serif;text-align:center;font-style:normal}
+table{width:100%;border-collapse:collapse;background:var(--paper);border-radius:var(--r);overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:15px}
+td kbd{font:700 14px Rubik,sans-serif;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.combo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.combo div{border:2px solid var(--line);border-radius:var(--r);padding:16px}
+.combo b{display:block;margin-bottom:4px}.combo p{margin:0;color:var(--mute);font-size:16px}
+@media(max-width:860px){.ways,.combo{grid-template-columns:minmax(0,1fr)}.way .pic{height:210px}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section class="band" id="bedienung">
+  <div class="wrap">
+    <h2>Bedienung mit vier Funktionen</h2>
+    <p class="lead">Das ganze Spiel läuft mit UP, DOWN, OK und RESET. Diese vier Funktionen gibt es an drei Orten, sie wirken überall gleich.</p>
+    <div class="ways">
+      <div class="way"><div class="pic"><canvas id="drawbox" width="320" height="320" aria-label="Zeichnung der Bedienbox mit den Tasten UP, EN, DOWN und RS"></canvas></div><h3>Bedienbox am Spiel</h3><p>Beschriftet mit UP, EN (für OK), DOWN und RS (für RESET).</p></div>
+      <div class="way" id="fernbedienung"><div class="pic"><canvas id="drawrem" width="220" height="500" aria-label="Zeichnung der Fernbedienung mit den Tasten A, B, C und D"></canvas></div><h3>Fernbedienung</h3><p>A ist OK, B ist UP, C ist DOWN und die rote Taste D ist RESET. So steuerst du alles vom Abwurfpunkt aus.</p></div>
+      <div class="way"><div class="pic"><div class="phone-mini" aria-hidden="true"><em>Steuerung</em><span>▲ UP</span><span>▼ DOWN</span><span class="g">OK</span><span class="r">RESET</span></div></div><h3>Smartphone</h3><p>Auf der Smartphone-Seite des Spiels gibt es dieselben vier Tasten (siehe <a href="#smartphone">Smartphone</a>).</p></div>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Funktion</th><th>Bedienbox</th><th>Fernbedienung</th><th>Was passiert</th></tr></thead>
+      <tbody>
+        <tr><td><b>UP</b></td><td><kbd>UP</kbd></td><td><kbd>B</kbd></td><td>Auswahl wechseln, Wert erhöhen. Im Classic-Spiel: nächster Spieler.</td></tr>
+        <tr><td><b>DOWN</b></td><td><kbd>DOWN</kbd></td><td><kbd>C</kbd></td><td>Auswahl wechseln, Wert verringern.</td></tr>
+        <tr><td><b>OK</b></td><td><kbd>EN</kbd></td><td><kbd>A</kbd></td><td>Auswahl bestätigen, Spiel starten.</td></tr>
+        <tr><td><b>RESET</b></td><td><kbd>RS</kbd></td><td><kbd>D</kbd></td><td>Zurück oder Punkte auf null. Im Hauptmenü: Info mit den QR-Codes.</td></tr>
+      </tbody>
+    </table>
+    <div class="combo">
+      <div><b>UP und DOWN 1 Sekunde halten</b><p>Öffnet die <a href="#einstellungen">Einstellungen</a>. Geht an der Bedienbox und an der Fernbedienung (B und C).</p></div>
+      <div><b>RESET im Hauptmenü</b><p>Zeigt die QR-Codes für das WLAN und die <a href="#smartphone">Smartphone-Seite</a>.</p></div>
+      <div><b>Ruhemodus</b><p>Ohne Bedienung wechseln die LEDs nach 30 Sekunden in den Ruhemodus. Der erste Tastendruck weckt das Spiel nur auf.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mode{background:var(--paper);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;border-top:6px solid var(--mc)}
+.mode img{display:block;width:100%;height:auto;background:#000}
+.mode .in{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.mode h3{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.mode h3 small{font-size:14px;font-weight:500;color:var(--mute)}
+.mode p{color:var(--mute);font-size:16px}
+.mode .how{font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.mode .btn{margin-top:auto;align-self:flex-start}
+@media(max-width:760px){.modes{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band paper" id="spielmodi" style="background:var(--bg)">
+  <div class="wrap">
+    <h2>Vier Spielmodi</h2>
+    <p class="lead">Im Hauptmenü mit UP und DOWN den Modus wählen und mit OK starten. Mit RESET geht es jederzeit zurück ins Menü.</p>
+    <div class="modes">
+      <article class="mode" style="--mc:var(--c10)">
+        <img src="img/display/frei.png" width="800" height="480" alt="Display im Modus Freies Spiel mit 140 Punkten">
+        <div class="in"><h3>Freies Spiel <small>ohne Ziel, ohne Zeit</small></h3>
+          <p>Alle Treffer werden zusammengezählt. Ideal zum Einwerfen und Ausprobieren.</p>
+          <p class="how">RESET setzt die Punkte auf null. Ein zweites RESET führt zurück ins Menü.</p>
+          <button class="btn" data-go="0">Im Simulator ausprobieren</button></div>
+      </article>
+      <article class="mode" style="--mc:var(--c20)">
+        <img src="img/display/classic.png" width="800" height="480" alt="Display im Modus Classic: Spieler Timo hat 50 von 150 Punkten">
+        <div class="in"><h3>Classic <small>1 bis 5 Spieler</small></h3>
+          <p>Ihr spielt abwechselnd. Wer zuerst die Zielpunktzahl erreicht, gewinnt.</p>
+          <p class="how">OK, dann mit UP/DOWN die Anzahl Spieler wählen, OK. Zielpunkte wählen (50 bis 500, Standard 100), OK. Nach deinen Würfen drückst du UP: Der nächste Spieler ist dran.</p>
+          <button class="btn" data-go="1">Im Simulator ausprobieren</button></div>
+      </article>
+      <article class="mode" style="--mc:var(--ok)">
+        <img src="img/display/ziel.png" width="800" height="480" alt="Display im Modus Zieljagd: Das grüne Loch mit 10 Punkten ist das Ziel">
+        <div class="in"><h3>Zieljagd <small>triff das grüne Loch</small></h3>
+          <p>Das Display und der grüne LED-Ring zeigen, welches Loch du treffen musst. Ein Treffer gibt die Punkte des Lochs, danach kommt ein neues Ziel.</p>
+          <p class="how">Ein falsches Loch gibt keine Punkte, das Display meldet «Falsches Loch». Mit RESET beendest du die Runde.</p>
+          <button class="btn" data-go="2">Im Simulator ausprobieren</button></div>
+      </article>
+      <article class="mode" style="--mc:var(--c30)">
+        <img src="img/display/zeit.png" width="800" height="480" alt="Display im Modus Zeitdruck: 180 Punkte, Restzeit 1 Minute 12">
+        <div class="in"><h3>Zeitdruck <small>gegen die Uhr</small></h3>
+          <p>Mach in 120 Sekunden so viele Punkte wie möglich. Das Lauflicht am Rand wird gegen Schluss immer schneller.</p>
+          <p class="how">Der Rekord wird gespeichert und am Ende angezeigt. Die Spielzeit lässt sich in den Einstellungen ändern (10 bis 240 Sekunden).</p>
+          <button class="btn" data-go="3">Im Simulator ausprobieren</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.night{background:var(--night);color:var(--nink)}.night .lead,.night .small{color:var(--nmute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.seg button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #39404d;background:none;color:var(--nink);font:500 15px Rubik,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--nink);color:var(--night);border-color:var(--nink)}
+.gallery{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:24px;align-items:start;margin-top:12px}
+.screen{border-radius:16px;background:#050608;padding:12px;box-shadow:0 30px 60px -30px #000}
+.screen img{display:block;width:100%;height:auto;border-radius:4px}
+.gallery h3{margin-top:4px}
+@media(max-width:860px){.gallery{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band night" id="layouts">
+  <div class="wrap">
+    <h2>Fünf Display-Layouts</h2>
+    <p class="lead">Alle Layouts zeigen dieselben Infos, nur anders dargestellt. Das Layout wählst du in den Einstellungen.</p>
+    <div class="seg" id="lyBtns" role="group" aria-label="Layout"></div>
+    <div class="seg" id="stBtns" role="group" aria-label="Ansicht"></div>
+    <div class="gallery">
+      <div class="screen"><img id="lyImg" src="img/display/layout0_menu.png" width="800" height="480" alt="Display-Layout"></div>
+      <div><h3 id="lyName">Classic</h3><p id="lyText" class="lead"></p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.settings{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,48px);align-items:start}
+.settings .steps{margin-top:8px}
+.settings td:nth-child(2){white-space:nowrap}
+@media(max-width:960px){.settings{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band paper" id="einstellungen">
+  <div class="wrap">
+    <h2>Einstellungen</h2>
+    <p class="lead">Helligkeit, Spielzeit, Layout und mehr. Änderungen werden automatisch gespeichert und bleiben auch nach dem Ausschalten erhalten.</p>
+    <div class="settings">
+      <div>
+        <ol class="steps">
+          <li><b>Öffnen</b><p>UP und DOWN gleichzeitig eine Sekunde lang halten.</p></li>
+          <li><b>Eintrag wählen</b><p>Mit UP und DOWN durch die Liste gehen.</p></li>
+          <li><b>Wert ändern</b><p>OK drücken, mit UP mehr und mit DOWN weniger einstellen, wieder OK.</p></li>
+          <li><b>Schliessen</b><p>RESET speichert und führt zurück ins Hauptmenü.</p></li>
+        </ol>
+        <figure class="shot"><img src="img/display/einstellungen.png" width="800" height="480" alt="Display: Liste der Einstellungen"><figcaption>So sieht die Liste auf dem Display aus. Alle Einstellungen gibt es auch auf der Smartphone-Seite.</figcaption></figure>
+      </div>
+      <table class="stack">
+        <thead><tr><th>Einstellung</th><th>Standard</th><th>Was sie bewirkt</th></tr></thead>
+        <tbody id="settab"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.tabs div{background:var(--paper);border-radius:12px;padding:12px 14px}
+.tabs b{display:block}.tabs span{font-size:15px;color:var(--mute)}
+.hint{margin-top:18px;padding:14px 16px;border-left:4px solid var(--c10);background:var(--paper);border-radius:0 12px 12px 0;font-size:16px}
+@media(max-width:860px){.sp{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="smartphone">
+  <div class="wrap">
+    <h2>Mit dem Smartphone steuern</h2>
+    <p class="lead">Das Spiel hat ein eigenes WLAN. Darüber zeigt dein Smartphone den Punktestand live, und du kannst das Spiel fernsteuern und einstellen.</p>
+    <div class="sp">
+      <div>
+        <ol class="steps">
+          <li><b>RESET im Hauptmenü drücken</b><p>Das Display zeigt den QR-Code für das WLAN «VA-Wurfspiel».</p></li>
+          <li><b>QR-Code mit der Kamera scannen</b><p>Das Smartphone verbindet sich mit dem WLAN des Spiels. Meldet es «kein Internet», die Verbindung trotzdem behalten.</p></li>
+          <li><b>OK drücken und den zweiten QR-Code scannen</b><p>Die Seite des Spiels öffnet sich. Du kannst auch im Browser 192.168.4.1 eingeben.</p></li>
+          <li><b>Zurück zum Spiel</b><p>RESET führt am Display wieder ins Hauptmenü. Die Seite auf dem Smartphone bleibt offen.</p></li>
+        </ol>
+        <div class="shots">
+          <figure class="shot"><img src="img/display/info_wlan.png" width="800" height="480" alt="Display: QR-Code für das WLAN"><figcaption>QR-Code 1: WLAN</figcaption></figure>
+          <figure class="shot"><img src="img/display/info_seite.png" width="800" height="480" alt="Display: QR-Code für die Seite"><figcaption>QR-Code 2: Seite</figcaption></figure>
+        </div>
+      </div>
+      <div>
+        <h3>Das findest du auf der Smartphone-Seite</h3>
+        <div class="tabs">
+          <div><b>Live</b><span>Modus und Punktestand in grosser Schrift.</span></div>
+          <div><b>Steuerung</b><span>UP, DOWN, OK und RESET wie an der Bedienbox.</span></div>
+          <div><b>Spieler</b><span>Namen für den Modus Classic, bis 8 Zeichen.</span></div>
+          <div><b>LEDs</b><span>Farben der drei Lochringe, Randbeleuchtung als Regenbogen, einfarbig oder atmend.</span></div>
+          <div><b>Bilder</b><span>Eigene Bilder, zum Beispiel einen QR-Code, aufs Display laden.</span></div>
+          <div><b>Einstellungen</b><span>Alle Einstellungen mit Schiebereglern, Rekorde löschen.</span></div>
+        </div>
+        <p class="hint">Die Seite funktioniert nur in der Nähe des Spiels, weil sie über dessen eigenes WLAN läuft. Im <a href="#simulator">Simulator</a> kannst du sie jederzeit ausprobieren.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sim{background:var(--night);color:var(--nink)}.sim .lead,.sim .small{color:var(--nmute)}
+.simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px}
+.simbar .btn{min-height:40px;padding:7px 14px;font-size:15px;border-width:1px;border-color:#3a414e}
+.simbar .sep{color:var(--nmute);font-size:14px;margin:0 2px 0 8px}
+.power{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid #3a414e;background:#1b1e25;color:var(--nink);font:500 15px Rubik,sans-serif;cursor:pointer}
+.power i{width:46px;height:28px;border-radius:999px;background:#3b2025;position:relative;transition:background .2s}
+.power i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.power[aria-pressed=true] i{background:var(--ok)}.power[aria-pressed=true] i::after{transform:translateX(18px)}
+.simgrid{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;gap:24px;align-items:start}
+.board{position:relative}.board canvas{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+.board p{font-size:14px;color:var(--nmute);text-align:center;margin:6px 0 0}
+.lcdf{position:relative;background:#050608;border-radius:16px;padding:12px;box-shadow:0 30px 60px -30px #000}
+.lcdf canvas{display:block;width:100%;height:auto;border-radius:3px;background:#000}
+.lcdoff{position:absolute;inset:12px;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--nmute);text-align:center;background:#000;border-radius:3px}
+.lcdoff[hidden]{display:none}
+.stat{min-height:1.6em;margin:10px 0 14px;font-size:16px;color:var(--nmute)}.stat b{color:var(--nink)}
+.ctrls{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:16px;align-items:end}
+.ctrls figure{margin:0;text-align:center}.ctrls canvas{display:block;width:100%;height:auto;margin:0 auto;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.ctrls #simbox{max-width:230px}.ctrls #simrem{max-width:120px}
+.ctrls figcaption{font-size:14px;color:var(--nmute);margin-top:4px}
+.simmore{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.keys{font-size:14px;color:var(--nmute);margin-top:10px}
+.keys kbd{font:500 13px Rubik,sans-serif;border:1px solid #444b58;border-radius:5px;padding:1px 6px}
+.phone{width:100%;max-width:290px;margin:0 auto;border-radius:38px;background:#050608;padding:12px;box-shadow:0 30px 60px -30px #000,inset 0 0 0 2px #2a2e36}
+.phone .scr{position:relative;border-radius:28px;overflow:hidden;background:#111;height:560px}
+.phone iframe{display:block;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px;text-align:center;font-size:15px;color:var(--nmute);background:#15171c}
+.cover b{color:var(--nink);font-size:18px}
+.cover[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);opacity:0;visibility:hidden;background:#1b1e25;color:#fff;border:1px solid #3a414e;padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;transition:transform .25s;max-width:calc(100vw - 32px)}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+@media(max-width:1100px){.simgrid{grid-template-columns:230px minmax(0,1fr)}.simphone{grid-column:1/-1}}
+@media(max-width:700px){.simgrid{grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:14px 16px}.simmid{display:contents}
+.lcdf{grid-column:1/-1;order:1}.stat{grid-column:1/-1;order:2;margin:0}.board{order:3;align-self:start}.ctrls{order:3;grid-template-columns:minmax(0,1fr);gap:10px}
+.ctrls #simrem{max-width:96px}.simmore{grid-column:1/-1;order:4;margin:0}.keys{display:none}.simphone{grid-column:1/-1;order:5;margin-top:10px}}
+</style>
+<section class="band sim" id="simulator">
+  <div class="wrap">
+    <h2>Simulator</h2>
+    <p class="lead">Das Spiel im Browser, mit derselben Spiellogik wie das echte Spiel. Klick auf ein Loch für einen Treffer und bediene alles mit der Bedienbox, der Fernbedienung oder dem Smartphone.</p>
+    <div class="simbar">
+      <button class="power" id="pwr" aria-pressed="false"><i aria-hidden="true"></i><span>Hauptschalter: <b id="pwrTxt">AUS</b></span></button>
+      <span class="sep">Direkt starten:</span>
+      <button class="btn" data-go="0">Freies Spiel</button><button class="btn" data-go="1">Classic</button><button class="btn" data-go="2">Zieljagd</button><button class="btn" data-go="3">Zeitdruck</button>
+      <button class="btn" data-go="set">Einstellungen</button><button class="btn" data-go="info">QR-Codes</button>
+    </div>
+    <div class="simgrid">
+      <div class="board"><canvas id="brett" width="460" height="980" aria-label="Spielbrett mit drei Löchern. Klick auf ein Loch zählt als Treffer."></canvas><p>Klick auf ein Loch = Treffer</p></div>
+      <div class="simmid">
+        <div class="lcdf"><canvas id="lcd" width="800" height="480" aria-label="Display des Spiels"></canvas>
+          <div class="lcdoff" id="lcdoff"><span>Das Spiel ist ausgeschaltet.</span><button class="btn" id="pwrOn" style="color:#fff">Hauptschalter einschalten</button></div></div>
+        <p class="stat" id="stat" aria-live="polite"></p>
+        <div class="ctrls">
+          <figure><canvas id="simbox" width="300" height="300" aria-label="Bedienbox: UP, EN (OK), DOWN, RS (RESET)"></canvas><figcaption>Bedienbox</figcaption></figure>
+          <figure><canvas id="simrem" width="220" height="400" aria-label="Fernbedienung: A OK, B UP, C DOWN, D RESET"></canvas><figcaption>Fernbedienung</figcaption></figure>
+        </div>
+        <div class="simmore"><button class="btn" id="combo" style="color:var(--nink)">UP + DOWN halten (Einstellungen)</button><button class="btn" id="neu" style="color:var(--nink)">Neu starten</button></div>
+        <p class="keys">Tastatur: <kbd>↑</kbd> UP · <kbd>↓</kbd> DOWN · <kbd>Enter</kbd> OK · <kbd>Esc</kbd> RESET · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Treffer 10, 20, 30</p>
+      </div>
+      <div class="simphone">
+        <div class="phone"><div class="scr">
+          <div class="cover" id="cover"><b>Smartphone</b><span>Am echten Spiel scannst du jetzt den QR-Code für das WLAN «VA-Wurfspiel».</span><button class="btn" id="connect" style="color:#fff;align-self:center">Mit dem Spiel verbinden</button></div>
+          <iframe id="phone" title="Smartphone-Seite des Spiels" hidden></iframe>
+        </div></div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:18px">Einstellungen, Namen und Rekorde gelten im Simulator nur, bis du die Seite neu lädst.</p>
+  </div>
+</section>
+
+<style>
+.faq{display:grid;gap:10px;max-width:860px}
+.faq details{background:var(--paper);border-radius:12px;padding:0 18px}
+.faq summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:500;font-size:18px;list-style:none;gap:12px}
+.faq summary::before{content:"+";font-weight:700;color:var(--c30);width:1em;flex:none}
+.faq details[open] summary::before{content:"–"}
+.faq p{color:var(--mute);margin:0 0 16px 2em}
+</style>
+<section class="band" id="fragen">
+  <div class="wrap">
+    <h2>Häufige Fragen</h2>
+    <div class="faq">
+      <details><summary>Ein Treffer wurde nicht gezählt. Warum?</summary><p>Treffer zählen nur, wenn ein Spiel läuft, nicht im Hauptmenü. Ausserdem gilt pro Loch eine kurze Sperrzeit von 0,5 Sekunden, damit ein Ball nicht doppelt zählt. Scheint die Sonne direkt in die Löcher, können die Lichtschranken Treffer verpassen: Stell das Spiel dann anders hin.</p></details>
+      <details><summary>Der Ball ist wieder aus dem Loch gesprungen.</summary><p>Kein Problem: Der Treffer zählt trotzdem genau einmal.</p></details>
+      <details><summary>Wie wechsle ich im Modus Classic den Spieler?</summary><p>Nach deinen Würfen UP drücken (Fernbedienung: B). Automatisch geht das nicht, weil das Spiel Fehlwürfe nicht erkennen kann.</p></details>
+      <details><summary>Die erste Taste macht nichts.</summary><p>Das Spiel war im Ruhemodus. Der erste Tastendruck weckt es nur auf, danach funktioniert alles normal. Die Zeit bis zum Ruhemodus stellst du unter «Standby nach» ein.</p></details>
+      <details><summary>Das Display zeigt «Warte auf Main-ESP».</summary><p>Das ist kurz nach dem Einschalten normal: Display und Steuerung verbinden sich. Bleibt die Meldung stehen, das Spiel mit dem Hauptschalter aus- und wieder einschalten.</p></details>
+      <details><summary>Die Smartphone-Seite lädt nicht.</summary><p>Prüfe, ob dein Smartphone mit dem WLAN «VA-Wurfspiel» verbunden ist. Manche Smartphones wechseln zurück ins mobile Netz, wenn sie kein Internet finden: Verbindung trotzdem behalten.</p></details>
+      <details><summary>Wie lösche ich den Rekord?</summary><p>Auf der Smartphone-Seite unter «Einstellungen» mit «Rekorde löschen». Rekorde werden für jede Spielzeit einzeln gespeichert.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--night);color:var(--nmute);font-size:15px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+.foot b{color:var(--nink);font-weight:500}.foot p{margin:0}
+</style>
+<footer class="band foot">
+  <div class="wrap">
+    <p><b>Vertiefungsarbeit «Kann ich ein Wurfspiel mit automatischer Punktezählung realisieren?»</b><br>Timo Kohler · ELT23 · Gewerbliche Berufsschule Chur · 2026</p>
+    <p>Der Simulator baut die echte Spiellogik im Browser nach.<br>Er ist mit Hilfe von KI (Claude) entstanden.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/engine.js"></script>
+<script src="js/geraete.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
