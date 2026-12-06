@@ -96,7 +96,7 @@
     ["Arena", "Modern in Dunkelblau. Die Spielmodi wechseln wie in einem Karussell, die drei Löcher erscheinen in ihren LED-Farben. Im Menü blättern UP und DOWN in die andere Richtung."],
     ["Bento", "Alle Infos in Kacheln, gut lesbar aus Distanz, mit den LED-Farben der Löcher. Im Menü blättern UP und DOWN in die andere Richtung."]
   ];
-  const ST = [["menu", "Hauptmenü"], ["spiel", "Classic"], ["zeit", "Zeitdruck"]];
+  const ST = [["menu", "Hauptmenü"], ["frei", "Freies Spiel"], ["spiel", "Classic"], ["ziel", "Zieljagd"], ["zeit", "Zeitdruck"]];
   let ly = 0, st = 0;
   $("#lyBtns").innerHTML = LY.map(([n], i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${n}</button>`).join("");
   $("#stBtns").innerHTML = ST.map(([, n], i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${n}</button>`).join("");
@@ -111,6 +111,39 @@
   $("#lyBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { ly = +b.dataset.i; showLayout(); } });
   $("#stBtns").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st = +b.dataset.i; showLayout(); } });
   showLayout();
+
+  // ---------- Easter Egg: ganz unten rechts 3 Sekunden ins Schwarze drücken ----------
+  const eggSpot = $("#eggSpot"), eggRing = $("#eggRing"), egg = $("#egg");
+  let eggTimer = 0, eggRaf = 0, eggStart = 0, eggBack = null;
+  function eggCancel() { clearTimeout(eggTimer); cancelAnimationFrame(eggRaf); eggRing.classList.remove("on"); }
+  function eggOpen() {
+    eggBack = document.activeElement;
+    egg.hidden = false;
+    $("#eggClose").focus();
+  }
+  function eggShut() { egg.hidden = true; if (eggBack && eggBack.focus) eggBack.focus(); }
+  eggSpot.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const f = eggSpot.parentElement.getBoundingClientRect();
+    eggRing.style.left = (e.clientX - f.left) + "px";
+    eggRing.style.top = (e.clientY - f.top) + "px";
+    eggRing.style.setProperty("--p", 0);
+    eggRing.classList.add("on");
+    try { eggSpot.setPointerCapture(e.pointerId); } catch (err) {}
+    eggStart = performance.now();
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - eggStart) / 3000);
+      eggRing.style.setProperty("--p", p.toFixed(3));
+      if (p < 1) eggRaf = requestAnimationFrame(tick);
+    };
+    eggRaf = requestAnimationFrame(tick);
+    eggTimer = setTimeout(() => { eggCancel(); eggOpen(); }, 3000);
+  });
+  ["pointerup", "pointercancel"].forEach(ev => eggSpot.addEventListener(ev, eggCancel));
+  eggSpot.addEventListener("contextmenu", e => e.preventDefault());
+  $("#eggClose").addEventListener("click", eggShut);
+  egg.addEventListener("click", e => { if (e.target === egg) eggShut(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !egg.hidden) eggShut(); });
 
   // ---------- Navigation: aktiven Abschnitt markieren ----------
   const navLinks = $$(".nav a");
@@ -435,7 +468,7 @@
   const KEYS = { ArrowUp: ["UP", "UP"], ArrowDown: ["DOWN", "DOWN"], Enter: ["OK", "EN"], Escape: ["RESET", "RS"] };
   const keyDown = new Set();
   document.addEventListener("keydown", e => {
-    if (!simVisible || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!simVisible || !egg.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
     const a = document.activeElement, tag = a && a.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "IFRAME") return;
     if ("123".includes(e.key) && e.key.length === 1) { e.preventDefault(); if (!e.repeat) hit(+e.key - 1); return; }
