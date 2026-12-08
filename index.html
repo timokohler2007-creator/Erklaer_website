@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wurfspiel – Bedienung</title>
+<meta name="claude:search" content="Erklärseite zu einem selbst gebauten Wurfspiel mit drei leuchtenden Löchern und automatischer Punktezählung. Oben läuft ein Erklärvideo im Hochformat mit anklickbaren Kapiteln, darunter folgen Bedienung, Spielmodi, Display-Bilder, Einstellungen und ein Simulator im Browser. Dunkler Kopfbereich, helle Abschnitte, Bedienungsanleitung und Projektseite einer Abschlussarbeit.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%227%22 r=%224.5%22 fill=%22%23ff8a00%22/%3E%3Ccircle cx=%2216%22 cy=%2216.5%22 r=%225.5%22 fill=%22%23b11cf0%22/%3E%3Ccircle cx=%2216%22 cy=%2226.5%22 r=%224.5%22 fill=%22%231f7bff%22/%3E%3C/svg%3E">
 <meta name="description" content="Erklärvideo, Bedienung, Spielmodi und Simulator zum Wurfspiel mit automatischer Punktezählung (Vertiefungsarbeit Timo Kohler).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,35 +59,36 @@ p{margin:0 0 1em;max-width:68ch}a{color:inherit}
 <style>
 .hero{background:var(--night);color:var(--nink)}
 .hero .lead{color:var(--nmute)}
-.hero-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:24px}
-.hero-head p{margin:0}
-.vid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
-.player{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 30px 60px -30px #000}
-.player video{display:block;width:100%;height:100%;background:#000}
+/* Das Erklärvideo ist im Hochformat (720 × 1280) gefilmt: Video links, Titel und Kapitel rechts */
+.vid{display:grid;grid-template-columns:max-content minmax(0,620px);grid-template-areas:"player head" "player chap";grid-template-rows:auto 1fr;gap:22px clamp(24px,4vw,56px);align-items:start;justify-content:start}
+.hero-head{grid-area:head}
+.hero-head p{margin:0 0 20px}
+.player{grid-area:player;position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:9/16;height:clamp(360px,calc(100vh - 150px),720px);box-shadow:0 30px 60px -30px #000}
+.player video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 .tag{position:absolute;left:12px;top:12px;background:var(--c30);color:#1d1205;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none}
-.chapters{background:#1b1e25;border-radius:var(--r);padding:12px}
+.chapters{grid-area:chap;background:#1b1e25;border-radius:var(--r);padding:12px}
 .chapters h3{font-size:16px;color:var(--nmute);font-weight:500;margin:4px 8px 8px}
 .chapters ol{list-style:none;margin:0;padding:0}
 .chapters li{display:flex;align-items:center;gap:4px}
-.chapters button{flex:1;display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--nink);font:16px Rubik,sans-serif;text-align:left;cursor:pointer}
+.chapters button{flex:1;display:flex;gap:12px;align-items:baseline;min-height:44px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--nink);font:16px Rubik,sans-serif;text-align:left;cursor:pointer}
 .chapters button:hover,.chapters li.on button{background:#2a2f3a}
 .chapters time{font-variant-numeric:tabular-nums;color:var(--c30);font-weight:500;flex:none;width:3.2em}
+.chapters small{display:block;margin-top:2px;font-size:14px;color:var(--nmute)}
+.chap-hint{margin:10px 8px 4px;font-size:14px;color:var(--nmute)}
 .chapters li a{flex:none;font-size:13px;color:var(--nmute);padding:8px}
 .vnote{margin:14px 0 0;font-size:14px;color:var(--nmute)}
-@media(max-width:900px){.vid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.vid{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "player" "chap";grid-template-rows:auto}.player{height:auto;width:min(100%,40.5vh,420px);min-width:200px;margin:0 auto}}
 </style>
 <section class="band hero" id="start">
   <div class="wrap">
-    <div class="hero-head">
-      <div>
+    <div class="vid" id="video">
+      <div class="hero-head">
         <h1>Wurfspiel mit automatischer Punktezählung</h1>
         <p class="lead">Aufstellen, einschalten, losspielen: So funktioniert das Spiel.</p>
+        <a class="btn" href="#simulator">Simulator ausprobieren</a>
       </div>
-      <a class="btn" href="#simulator">Simulator ausprobieren</a>
-    </div>
-    <div class="vid" id="video">
       <div class="player">
-        <video id="film" controls playsinline preload="metadata" poster="img/video-poster.jpg">
+        <video id="film" controls playsinline preload="metadata" width="720" height="1280" poster="img/video-poster.jpg">
           <source src="video/erklaervideo.mp4" type="video/mp4">
           Dein Browser kann das Video nicht abspielen.
         </video>
@@ -95,6 +97,7 @@ p{margin:0 0 1em;max-width:68ch}a{color:inherit}
       <div class="chapters">
         <h3>Inhalt des Videos</h3>
         <ol id="kapitel"></ol>
+        <p class="chap-hint">Ein Klick auf ein Kapitel springt an diese Stelle im Video. «mehr» führt zur Erklärung weiter unten.</p>
       </div>
     </div>
     <p class="vnote" id="vnote"></p>
@@ -499,12 +502,15 @@ td kbd{font:700 14px Rubik,sans-serif;background:var(--ink);color:var(--bg);bord
 @keyframes eggIn{from{opacity:0;transform:scale(.85) translateY(20px)}}
 @keyframes eggRing{0%{opacity:.15;box-shadow:none}45%{opacity:1;box-shadow:0 0 30px 8px var(--c)}100%{opacity:1;box-shadow:0 0 14px 2px var(--c)}}
 @keyframes eggTxt{from{opacity:0;transform:translateY(8px)}}
-.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:20px 40px}
+@media(max-width:860px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
 .foot b{color:var(--nink);font-weight:500}.foot p{margin:0}
+.foot a{color:var(--nink);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.foot a:hover{color:#fff}
 </style>
 <footer class="band foot">
   <div class="wrap">
     <p><b>Vertiefungsarbeit «Kann ich ein Wurfspiel mit automatischer Punktezählung realisieren?»</b><br>Timo Kohler · ELT23 · Gewerbliche Berufsschule Chur · 2026</p>
+    <p><b>Fragen zum Spiel?</b><br>Frag Timo direkt oder schreib an<br><a href="mailto:timo.kohler2007@gmail.com">timo.kohler2007@gmail.com</a></p>
     <p>Der Simulator baut die echte Spiellogik im Browser nach.<br>Er ist mit Hilfe von KI (Claude) entstanden.</p>
   </div>
   <div class="egg-spot" id="eggSpot" aria-hidden="true"></div>

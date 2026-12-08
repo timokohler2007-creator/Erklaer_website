@@ -6,20 +6,20 @@
   // =====================================================================
   //  HIER ANPASSEN
   // =====================================================================
-  // Auf false setzen, sobald das fertige Video als video/erklaervideo.mp4 hochgeladen ist.
-  const VIDEO_IST_TEST = true;
+  // true zeigt das Schild «Testvideo». Das fertige Erklärvideo ist eingesetzt.
+  const VIDEO_IST_TEST = false;
   // Zum Beispiel "3 Meter". Leer lassen, wenn keine Angabe erscheinen soll.
   const ABWURFDISTANZ = "";
-  // Kapitel des Videos: [Startzeit, Titel, passender Abschnitt auf der Seite]
+  // Kapitel des Videos (Länge 2:13):
+  // [Startzeit, Titel, passender Abschnitt auf der Seite, kurze Beschreibung]
   const KAPITEL = [
-    ["0:00", "Begrüssung", "#ueberblick"],
-    ["0:15", "Aufstellen", "#aufstellen"],
-    ["0:40", "Strom und Einschalten", "#einschalten"],
-    ["1:05", "Die vier Funktionen", "#bedienung"],
-    ["1:40", "Fernbedienung", "#fernbedienung"],
-    ["2:00", "Smartphone", "#smartphone"],
-    ["2:35", "Ausschalten", "#ausschalten"],
-    ["2:50", "Abschluss", "#spielmodi"]
+    ["0:00", "Begrüssung", "#ueberblick", "Das Spiel im Überblick"],
+    ["0:09", "Strom und Einschalten", "#einschalten", "Netzteil einstecken, Hauptschalter ein"],
+    ["0:28", "Tastfeld an der Seite", "#bedienung", "Die vier Tasten UP, EN, DOWN und RS"],
+    ["0:47", "Fernbedienung", "#fernbedienung", "Dieselben Funktionen mit A, B, C und D"],
+    ["1:03", "Smartphone", "#smartphone", "QR-Codes für WLAN und Smartphone-Seite"],
+    ["1:42", "Ausschalten", "#ausschalten", "Hauptschalter aus, Netzteil ausstecken"],
+    ["1:55", "Abschluss", "#spielmodi", "Kurz zusammengefasst"]
   ];
   // =====================================================================
 
@@ -37,8 +37,8 @@
   // ---------- Video und Kapitel ----------
   const film = $("#film"), kl = $("#kapitel");
   const sec = t => { const [m, s] = t.split(":").map(Number); return m * 60 + s; };
-  kl.innerHTML = KAPITEL.map(([t, n, a]) =>
-    `<li><button type="button" data-t="${sec(t)}"><time>${t}</time><span>${n}</span></button><a href="${a}">mehr</a></li>`).join("");
+  kl.innerHTML = KAPITEL.map(([t, n, a, d]) =>
+    `<li><button type="button" data-t="${sec(t)}"><time>${t}</time><span>${n}${d ? `<small>${d}</small>` : ""}</span></button><a href="${a}" aria-label="Mehr zu ${n}">mehr</a></li>`).join("");
   kl.addEventListener("click", e => {
     const b = e.target.closest("button[data-t]");
     if (!b) return;
@@ -53,7 +53,7 @@
   });
   if (VIDEO_IST_TEST) {
     $("#testtag").hidden = false;
-    $("#vnote").textContent = "Das ist ein Testvideo. Die Zeitangaben gelten für das fertige Erklärvideo (rund 3 Minuten).";
+    $("#vnote").textContent = "Das ist ein Testvideo. Die Zeitangaben gelten für das fertige Erklärvideo.";
   }
   if (ABWURFDISTANZ) $("#abwurf").textContent = " Empfohlene Abwurfdistanz: " + ABWURFDISTANZ + ".";
 

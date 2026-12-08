@@ -13,15 +13,23 @@ Die Seite zeigt das Erklärvideo mit Kapiteln, erklärt Aufstellen, Bedienung, S
 
 Hinweis: Die Datei `.nojekyll` beginnt mit einem Punkt und ist im Explorer bzw. Finder eventuell ausgeblendet. Sie ist nicht zwingend nötig, verhindert aber, dass GitHub die Dateien umwandelt.
 
-## Das fertige Video einsetzen
+## Das Erklärvideo
 
-1. Das fertige Video als MP4 (H.264) speichern und `erklaervideo.mp4` nennen.
-2. Im Repository die Datei `video/erklaervideo.mp4` ersetzen (gleicher Name, gleicher Ordner). GitHub erlaubt beim Hochladen im Browser Dateien bis 25 MB; ein 3-minütiges Video in 1080p mit mittlerer Qualität passt meistens. Sonst das Video etwas kleiner exportieren (zum Beispiel 720p).
-3. In `js/site.js` ganz oben anpassen:
-   - `VIDEO_IST_TEST = false` (dann verschwindet das Schild «Testvideo»)
-   - bei `KAPITEL` die Startzeiten so eintragen, wie sie im fertigen Video sind
-   - bei Bedarf `ABWURFDISTANZ`, zum Beispiel `"3 Meter"`
-4. Optional: Ein neues Vorschaubild als `img/video-poster.jpg` hochladen (16:9).
+Das fertige Erklärvideo liegt als `video/erklaervideo.mp4` bereit (2:13 Minuten, Hochformat 720 × 1280, H.264/AAC, rund 23 MB). Es ist für das Web umgewandelt: Farben von HDR auf normales SDR umgerechnet, Ton auf eine gleichmässige Lautstärke gebracht und ohne Standortdaten aus dem iPhone. Damit lässt es sich auch im Browser hochladen (GitHub erlaubt dort Dateien bis 25 MB).
+
+Die Kapitel stehen in `js/site.js` ganz oben bei `KAPITEL`:
+
+| Zeit | Kapitel |
+|---|---|
+| 0:00 | Begrüssung |
+| 0:09 | Strom und Einschalten |
+| 0:28 | Tastfeld an der Seite |
+| 0:47 | Fernbedienung |
+| 1:03 | Smartphone |
+| 1:42 | Ausschalten |
+| 1:55 | Abschluss |
+
+Das Vorschaubild `img/video-poster.jpg` ist ein Bild aus dem Video (Hochformat).
 
 ## Dateien
 
@@ -34,6 +42,7 @@ Hinweis: Die Datei `.nojekyll` beginnt mit einem Punkt und ist im Explorer bzw. 
 | handy.html | die Smartphone-Seite des Spiels, für den Simulator angebunden |
 | img/display | Bilder des Displays, aus dem Simulator erzeugt |
 | img/spiel-foto.jpg | Foto des fertigen Spiels |
-| video/erklaervideo.mp4 | das Erklärvideo (zurzeit ein Testvideo) |
+| img/video-poster.jpg | Vorschaubild des Videos |
+| video/erklaervideo.mp4 | das Erklärvideo |
 
 Der Simulator und die Seite sind mit Hilfe von KI (Claude) entstanden.
